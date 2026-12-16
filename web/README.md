@@ -16,7 +16,7 @@ of batari Basic's own files.
   with a native build of the same source, and fails unless the assembly is
   identical, byte for byte.
 
-A tag `web-vN` publishes `batari-basic-web.zip` as a release: the four
+A release `web-vN` made from this branch gets `batari-basic-web.zip` attached by the workflow: the four
 modules, batari Basic's include files as `includes.json` (leaving out dasm's
 `vcs.h` and `macro.h`, which ask not to be redistributed), its licence,
 `SOURCE.txt` and `SHA256SUMS`.

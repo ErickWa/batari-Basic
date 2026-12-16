@@ -1,10 +1,12 @@
-# Builds batari Basic's compiler for the browser (web/build.sh) and, on a
-# tag web-vN, publishes it as a release that 2600.games pins by SHA-256.
+# Builds batari Basic's compiler for the browser (web/build.sh) and, when a
+# release web-vN is published on the web branch, attaches it to that
+# release as batari-basic-web.zip, which 2600.games pins by SHA-256.
 name: web
 on:
   push:
     branches: [web]
-    tags: ["web-v*"]
+  release:
+    types: [published]
   workflow_dispatch:
 permissions:
   contents: write
@@ -23,8 +25,9 @@ jobs:
         with:
           name: batari-basic-web
           path: out/batari-basic-web.zip
-      - if: startsWith(github.ref, 'refs/tags/web-v')
+      - if: github.event_name == 'release' && startsWith(github.event.release.tag_name, 'web-v')
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
         run: |
-          gh release create "$GITHUB_REF_NAME" out/batari-basic-web.zip --title "$GITHUB_REF_NAME, batari Basic for the browser" --notes-file out/web/SOURCE.txt
+          gh release upload "$TAG" out/batari-basic-web.zip out/web/SOURCE.txt --clobber

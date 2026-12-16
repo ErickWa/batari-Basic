@@ -1,0 +1,29 @@
+# Builds batari Basic's compiler for the browser (web/build.sh) and, on a
+# tag web-vN, publishes it as a release that 2600.games pins by SHA-256.
+name: web
+on:
+  push:
+    branches: [web]
+    tags: ["web-v*"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get update && sudo apt-get install -y flex lld clang zip
+      - run: web/build.sh
+      - run: node web/compare.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: batari-basic-web
+          path: out/batari-basic-web.zip
+      - if: startsWith(github.ref, 'refs/tags/web-v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" out/batari-basic-web.zip --title "$GITHUB_REF_NAME: batari Basic for the browser" --notes-file out/web/SOURCE.txt
